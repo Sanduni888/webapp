@@ -1,0 +1,494 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #1e293b;
+}
+
+/* Hide system cursor during active forest gameplay so the Player+Basket acts as cursor */
+body.playing-mode,
+body.playing-mode * {
+  cursor: none !important;
+}
+
+.player-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: none;
+  transform: translate(-35%, -35%);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+  transition: transform 0.06s ease-out;
+}
+
+body.playing-mode .player-cursor {
+  display: block;
+}
+
+.player-cursor.pluck-bounce {
+  transform: translate(-35%, -20%) scale(1.18) rotate(-8deg);
+}
+
+/* --- Full-Screen Forest Background --- */
+.world-forest {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.forest-bg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- Falling Leaves Layer --- */
+.falling-leaves-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.leaf {
+  position: absolute;
+  top: -40px;
+  opacity: 0.9;
+  animation-name: leafFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes leafFall {
+  0% {
+    transform: translateY(-40px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateY(50vh) translateX(35px) rotate(180deg);
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(105vh) translateX(-25px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* --- Top Glassmorphism HUD Bar --- */
+.top-hud {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 960px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: rgba(13, 38, 25, 0.86);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(134, 239, 172, 0.35);
+  border-radius: 16px;
+  padding: 10px 18px;
+  color: #ffffff;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+}
+
+.brand h1 {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: #ecfdf5;
+}
+
+.sdg-tag {
+  font-size: 0.75rem;
+  color: #86efac;
+  font-weight: 600;
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  max-width: 480px;
+}
+
+.hud-stats.hidden {
+  display: none;
+}
+
+.stat-pill {
+  background: rgba(6, 78, 59, 0.75);
+  padding: 6px 12px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.stat-pill span {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: #a7f3d0;
+}
+
+.stat-progress {
+  flex: 1;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #064e3b;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #34d399;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #4ade80);
+  transition: width 0.3s ease;
+}
+
+/* --- Modal Screens (Age Gate, Minor Warning, Win Screen) --- */
+.overlay-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background: rgba(8, 24, 16, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.overlay-screen.active {
+  display: flex;
+}
+
+.modal-card {
+  background: rgba(253, 252, 247, 0.96);
+  width: 100%;
+  max-width: 520px;
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  border: 3px solid #2d6a4f;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-card h2 {
+  color: #14532d;
+  margin-bottom: 8px;
+}
+
+.field-guide {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.guide-item {
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.guide-item.edible {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.guide-item.toxic {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.guide-svg svg {
+  width: 48px;
+  height: 48px;
+}
+
+.pts {
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+.pts.plus { color: #15803d; }
+.pts.minus { color: #b91c1c; }
+
+.entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 310px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.entry-form label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.entry-form input {
+  padding: 10px 12px;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.btn-forest {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #ffffff;
+}
+
+.btn-stone {
+  background: #475569;
+  color: #ffffff;
+}
+
+.minor-badge {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #fee2e2;
+  border: 3px solid #ef4444;
+  color: #b91c1c;
+  font-size: 1.5rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#minor-message {
+  color: #b91c1c;
+}
+
+/* --- Open Forest Floor Playfield --- */
+.forest-playfield {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+
+.feedback-banner {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  background: rgba(254, 243, 199, 0.94);
+  color: #92400e;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  border: 2px solid #fde68a;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Exit Gate Positioned on the Forest Trail */
+.forest-gate {
+  position: fixed;
+  top: 39%;
+  right: 5%;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 3px solid #94a3b8;
+  background: rgba(15, 23, 42, 0.88);
+  color: #e2e8f0;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.gate-icon {
+  width: 36px;
+  height: 36px;
+}
+
+#gate-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+}
+
+.forest-gate.unlocked {
+  border-color: #facc15;
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #ffffff;
+  animation: pulseGate 1.2s infinite;
+}
+
+@keyframes pulseGate {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); box-shadow: 0 0 24px rgba(250, 204, 21, 0.9); }
+}
+
+/* Full Forest Ground Area Where Mushrooms Lay Scattered Everywhere */
+.mushroom-ground-layer {
+  position: fixed;
+  left: 3%;
+  right: 3%;
+  top: 48%;
+  bottom: 3%;
+  z-index: 6;
+}
+
+.ground-mushroom {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.16s ease;
+  padding: 4px;
+}
+
+.ground-mushroom:hover:not(.picked) {
+  transform: translate(-50%, -56%) scale(1.18) !important;
+}
+
+.ground-mushroom svg {
+  width: 58px;
+  height: 58px;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.55));
+}
+
+.ground-mushroom .mush-tag {
+  background: rgba(10, 30, 20, 0.82);
+  color: #ecfdf5;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-top: -2px;
+  white-space: nowrap;
+}
+
+.ground-mushroom.picked {
+  pointer-events: none;
+}
+
+/* Floating +5 / +3 / -5 Pop Animation */
+.score-pop {
+  position: fixed;
+  z-index: 15;
+  font-size: 1.35rem;
+  font-weight: 900;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  animation: floatUp 0.95s ease-out forwards;
+}
+
+.score-pop.plus { color: #4ade80; }
+.score-pop.minus { color: #f87171; }
+
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+  100% { opacity: 0; transform: translate(-50%, -55px) scale(1.2); }
+}
+
+/* Victory Screen Extras */
+.win-star {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #fef08a;
+  border: 3px solid #eab308;
+  color: #a16207;
+  font-size: 2rem;
+  line-height: 54px;
+}
+
+.sdg-note {
+  background: #ecfdf5;
+  border-left: 4px solid #16a34a;
+  padding: 10px 12px;
+  margin: 12px 0;
+  text-align: left;
+  font-size: 0.88rem;
+  border-radius: 8px;
+}
+
+.leaderboard-list {
+  list-style: none;
+  margin: 10px 0 16px;
+}
+
+.leaderboard-list li {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
